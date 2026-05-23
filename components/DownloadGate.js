@@ -3,7 +3,7 @@
 import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 
-export default function DownloadGate({ downloadHref, fileName }) {
+export default function DownloadGate({ downloadHref, fileName, smartlink }) {
   const [secondsRemaining, setSecondsRemaining] = useState(5);
   const [isReady, setIsReady] = useState(false);
 
@@ -32,7 +32,13 @@ export default function DownloadGate({ downloadHref, fileName }) {
       return;
     }
 
-    window.location.href = downloadHref;
+    window.open(downloadHref, "_blank", "noopener,noreferrer");
+
+    if (smartlink) {
+      window.setTimeout(() => {
+        window.location.href = smartlink;
+      }, 1000);
+    }
   }
 
   return (

@@ -13,6 +13,7 @@ export default async function ModReleasePage({ params }) {
   const headerBannerKey = process.env.ADSTERRA_BANNER_728X90;
   const utilityBannerKey = process.env.ADSTERRA_BANNER_468x60;
   const sidebarBannerKey = process.env.ADSTERRA_BANNER_300x250;
+  const smartlink = process.env.ADSTERRA_SMARTLINK;
 
   if (!pack) {
     notFound();
@@ -71,6 +72,7 @@ export default async function ModReleasePage({ params }) {
                 <DownloadGate
                   downloadHref={pack.download.downloadHref}
                   fileName={pack.download.fileName}
+                  smartlink={smartlink}
                 />
               ) : (
                 <p className="text-sm text-zinc-500">not-given</p>
