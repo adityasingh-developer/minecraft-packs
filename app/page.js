@@ -17,15 +17,27 @@ function formatEditionName(edition) {
   return edition === "java" ? "Java Edition" : "Bedrock Edition";
 }
 
+function normalizeSearch(value) {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
 export default async function HomePage({ searchParams }) {
   const query = await searchParams;
   const selectedEdition = normalizeEdition(query?.edition);
+  const searchQuery = normalizeSearch(query?.q);
   const packs = await readPublishedModRecords(selectedEdition);
+  const visiblePacks = searchQuery
+    ? packs.filter((pack) =>
+        `${pack.name} ${pack.semiDescription} ${pack.modId}`
+          .toLowerCase()
+          .includes(searchQuery),
+      )
+    : packs;
   const sideBannerKey = process.env.ADSTERRA_BANNER_160X600;
 
   return (
     <>
-      <SiteNavbar />
+      <SiteNavbar searchQuery={query?.q || ""} />
       <main className="min-h-screen bg-neutral-900 px-5 py-10 text-white sm:px-8">
         <section className="mx-auto grid w-full max-w-[96rem] gap-8 xl:grid-cols-[10rem_minmax(0,72rem)_10rem]">
           <aside className="hidden xl:block">
@@ -33,18 +45,24 @@ export default async function HomePage({ searchParams }) {
           </aside>
 
           <div className="min-w-0">
-            <header className="mb-10">
-              <p className="text-sm font-semibold uppercase tracking-[0.22em] text-zinc-500">
-                {formatEditionName(selectedEdition)}
-              </p>
-              <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-6xl">
-                Minecraft packs
-              </h1>
+            <header className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.22em] text-zinc-500">
+                  {formatEditionName(selectedEdition)}
+                </p>
+                <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-6xl">
+                  Minecraft packs
+                </h1>
+              </div>
+              <div className="flex w-full max-w-xs items-center justify-between rounded-full bg-[#161616] px-5 py-3 text-sm font-semibold text-zinc-400 sm:w-64">
+                <span>texture pack</span>
+                <span className="text-zinc-600">type</span>
+              </div>
             </header>
 
-            {packs.length > 0 ? (
+            {visiblePacks.length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {packs.map((pack) => (
+                {visiblePacks.map((pack) => (
                   <Link key={`${pack.edition}-${pack.modId}`} href={`/${encodeURIComponent(pack.edition)}/${encodeURIComponent(pack.modId)}`} className="group overflow-hidden rounded-3xl bg-[#131313] transition hover:bg-[#1d1d1d]">
                     {pack.images[0] ? (
                       <div className="relative aspect-video bg-neutral-900">
