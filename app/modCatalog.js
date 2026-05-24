@@ -5,7 +5,7 @@ const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents`;
 const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
 const CDN = `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${BRANCH}`;
 
-const editions = ["bedrock", "java"];
+const editions = ["bedrock", "roblox"];
 const imageTypes = ["avif", "gif", "jpeg", "jpg", "png", "webp"];
 const packTypes = ["jar", "mcaddon", "mcpack", "mcworld", "zip"];
 

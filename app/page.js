@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import AdsterraBanner from "../components/AdsterraBanner";
+import PackTypeSelect from "../components/PackTypeSelect";
 import SiteNavbar from "../components/SiteNavbar";
 import { readPublishedModRecords } from "./modCatalog";
 
 function normalizeEdition(value) {
-  if (value === "java" || value === "bedrock") {
+  if (value === "roblox" || value === "bedrock") {
     return value;
   }
 
@@ -14,17 +15,26 @@ function normalizeEdition(value) {
 }
 
 function formatEditionName(edition) {
-  return edition === "java" ? "Java Edition" : "Bedrock Edition";
+  return edition === "roblox" ? "Roblox" : "Minecraft";
 }
 
 function normalizeSearch(value) {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
 }
 
+function normalizePackType(value) {
+  if (value === "mods" || value === "maps" || value === "skins") {
+    return value;
+  }
+
+  return "texture-packs";
+}
+
 export default async function HomePage({ searchParams }) {
   const query = await searchParams;
   const selectedEdition = normalizeEdition(query?.edition);
   const searchQuery = normalizeSearch(query?.q);
+  const selectedType = normalizePackType(query?.type);
   const packs = await readPublishedModRecords(selectedEdition);
   const visiblePacks = searchQuery
     ? packs.filter((pack) =>
@@ -54,10 +64,7 @@ export default async function HomePage({ searchParams }) {
                   Minecraft packs
                 </h1>
               </div>
-              <div className="flex w-full max-w-xs items-center justify-between rounded-full bg-[#161616] px-5 py-3 text-sm font-semibold text-zinc-400 sm:w-64">
-                <span>texture pack</span>
-                <span className="text-zinc-600">type</span>
-              </div>
+              <PackTypeSelect selectedType={selectedType} />
             </header>
 
             {visiblePacks.length > 0 ? (
